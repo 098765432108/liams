@@ -1,0 +1,41 @@
+ (cd "$(git rev-parse --show-toplevel)" && git apply --3way <<'EOF' 
+diff --git a/make_offline_hiwaifu.sh b/make_offline_hiwaifu.sh
+new file mode 100755
+index 0000000000000000000000000000000000000000..7b633525b75880ac333a3f4690f4f7293c4a1b36
+--- /dev/null
++++ b/make_offline_hiwaifu.sh
+@@ -0,0 +1,31 @@
++#!/usr/bin/env bash
++set -euo pipefail
++
++TARGET_URL="${1:-https://beta.hiwaifu.com/}"
++OUT_DIR="${2:-offline-beta-hiwaifu}"
++
++if ! command -v wget >/dev/null 2>&1; then
++  echo "Error: wget is required but not installed." >&2
++  exit 1
++fi
++
++mkdir -p "$OUT_DIR"
++
++echo "Mirroring $TARGET_URL into $OUT_DIR ..."
++wget \
++  --mirror \
++  --convert-links \
++  --adjust-extension \
++  --page-requisites \
++  --no-parent \
++  --directory-prefix="$OUT_DIR" \
++  "$TARGET_URL"
++
++INDEX_FILE=$(find "$OUT_DIR" -type f -name 'index.html' | head -n 1 || true)
++if [[ -n "$INDEX_FILE" ]]; then
++  echo "Offline snapshot ready."
++  echo "Open this file in your browser: $INDEX_FILE"
++else
++  echo "Mirror finished, but no index.html was found."
++  echo "Check downloaded files under: $OUT_DIR"
++fi
+ 
+EOF
+)
